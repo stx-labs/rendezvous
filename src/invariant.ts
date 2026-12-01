@@ -8,13 +8,12 @@ import fc from "fast-check";
 
 import { dim, green, red, underline, yellow } from "./colors";
 import { DialerRegistry, PostDialerError, PreDialerError } from "./dialer";
-import { incrementCount, reporter, trackFailureStatistics } from "./heatstroke";
-import type { Statistics } from "./heatstroke.types";
-import type {
-  InvariantTestConfig,
-  InvariantTestContext,
-  LocalContext,
-} from "./invariant.types";
+import {
+  incrementCount,
+  reporter,
+  trackFailureStatistics,
+  type Statistics,
+} from "./heatstroke";
 import { strategyFor } from "./lib";
 import {
   getFailureFilePath,
@@ -35,6 +34,58 @@ import {
   getNonTestableTraitFunctions,
   isTraitReferenceFunction,
 } from "./traits";
+import type { ImplementedTraitType } from "./traits.types";
+
+type ContractId = string;
+
+type SutFunctionName = string;
+
+/**
+ * LocalContext is a data structure used to track the number of times each SUT
+ * function is called for every contract. It is a nested map where:
+ * - The outer key is the contract identifier.
+ * - The inner key is the SUT function name within the contract.
+ * - The value is the count of times the SUT function has been invoked.
+ */
+type LocalContext = Record<ContractId, Record<SutFunctionName, number>>;
+
+/**
+ * The configuration for an invariant test.
+ */
+interface InvariantTestConfig {
+  /** The Simnet instance. */
+  simnet: Simnet;
+  /** The name of the target contract. */
+  targetContractName: string;
+  /** The contract ID of the target contract. */
+  rendezvousContractId: string;
+  /** The number of test runs. */
+  runs: number | undefined;
+  /** The seed for reproducible invariant testing. */
+  seed: number | undefined;
+  /** Stop execution after the first failure and prevent further shrinking. */
+  bail: boolean;
+  /** The path to the dialer file. */
+  dial: string | undefined;
+  /** The custom logging event emitter. */
+  radio: EventEmitter;
+  /** The resolved eligible accounts map (name to address). */
+  eligibleAccounts: Map<string, string>;
+  /** All resolved addresses for principal type generation. */
+  allAddresses: string[];
+}
+
+/**
+ * The context to run an invariant test with.
+ */
+interface InvariantTestContext {
+  /** SUT functions for the target contract. */
+  functions: EnrichedContractInterfaceFunction[];
+  /** Invariant functions for the target contract. */
+  invariants: EnrichedContractInterfaceFunction[];
+  /** Project contracts mapped to the traits they implement. */
+  projectTraitImplementations: Record<string, ImplementedTraitType[]>;
+}
 
 /**
  * Runs invariant testing on the target contract and logs the progress. Reports

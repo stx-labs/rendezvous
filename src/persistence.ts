@@ -1,7 +1,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 
-import type { RunDetails } from "./heatstroke.types";
+import type { RunDetails } from "./heatstroke";
 
 /**
  * Represents a persisted failure record for regression testing.

@@ -1,7 +1,18 @@
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 
-import type { Dialer, DialerContext } from "./dialer.types";
+import type { ParsedTransactionResult } from "@stacks/clarinet-sdk";
+import type { ClarityValue } from "@stacks/transactions";
+
+import type { EnrichedContractInterfaceFunction } from "./shared.types";
+
+export type Dialer = (context: DialerContext) => Promise<void> | void;
+
+export interface DialerContext {
+  clarityValueArguments: ClarityValue[];
+  functionCall: ParsedTransactionResult | undefined;
+  selectedFunction: EnrichedContractInterfaceFunction;
+}
 
 // In telephony, a registry is used for maintaining a known set of handlers,
 // devices, or processes. This aligns with this class's purpose. Dialers are

@@ -7,21 +7,25 @@ import { ClarityType, type ClarityValue } from "@stacks/transactions";
 import fc from "fast-check";
 
 import { dim, green, red, underline, yellow } from "./colors";
-import { incrementCount, reporter, trackFailureStatistics } from "./heatstroke";
-import type { Statistics } from "./heatstroke.types";
+import {
+  incrementCount,
+  reporter,
+  trackFailureStatistics,
+  type Statistics,
+} from "./heatstroke";
 import { strategyFor } from "./lib";
 import {
   getFailureFilePath,
   loadFailures,
   persistFailure,
 } from "./persistence";
-import type { PropertyTestConfig, PropertyTestContext } from "./property.types";
 import {
   getContractNameFromContractId,
   getFunctionsListForContract,
   LOG_DIVIDER,
   printCV,
 } from "./shared";
+import type { EnrichedContractInterfaceFunction } from "./shared.types";
 import {
   buildTraitReferenceMap,
   enrichInterfaceWithTraitData,
@@ -29,6 +33,43 @@ import {
   getNonTestableTraitFunctions,
   isTraitReferenceFunction,
 } from "./traits";
+import type { ImplementedTraitType } from "./traits.types";
+
+/**
+ * The configuration for a property test.
+ */
+interface PropertyTestConfig {
+  /** The Simnet instance. */
+  simnet: Simnet;
+  /** The name of the target contract. */
+  targetContractName: string;
+  /** The contract ID of the target contract. */
+  rendezvousContractId: string;
+  /** The number of test runs. */
+  runs: number | undefined;
+  /** The seed for reproducible property-based tests. */
+  seed: number | undefined;
+  /** Stop execution after the first failure and prevent further shrinking. */
+  bail: boolean;
+  /** The custom logging event emitter. */
+  radio: EventEmitter;
+  /** The resolved eligible accounts map (name to address). */
+  eligibleAccounts: Map<string, string>;
+  /** All resolved addresses for principal type generation. */
+  allAddresses: string[];
+}
+
+/**
+ * The context to run a property test with.
+ */
+interface PropertyTestContext {
+  /** Executable test functions. */
+  testFunctions: EnrichedContractInterfaceFunction[];
+  /** Test functions paired with their corresponding discard functions. */
+  testContractsPairedFunctions: Map<string, Map<string, string | undefined>>;
+  /** Project contracts mapped to the traits they implement. */
+  projectTraitImplementations: Record<string, ImplementedTraitType[]>;
+}
 
 /**
  * Runs property-based tests on the target contract and logs the progress.

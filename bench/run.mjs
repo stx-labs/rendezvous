@@ -12,7 +12,6 @@
 // from `process.resourceUsage()` inside the child (see `rusage.cjs`).
 import { spawn } from "node:child_process";
 import {
-  existsSync,
   mkdtempSync,
   readdirSync,
   readFileSync,
@@ -78,19 +77,20 @@ for (const mode of modes) {
 const repeat = toInteger("repeat", options.repeat, 1);
 const seed = toInteger("seed", options.seed, 0);
 
-if (!existsSync(appPath)) {
+const build = statSync(appPath, { throwIfNoEntry: false });
+if (!build) {
   fail(`Missing ${appPath}. Run \`npm run build\` first.`);
 }
 
 // Warn when a source file changed after the last build, since the benchmark
 // would otherwise silently measure the old code.
-const builtAt = statSync(appPath).mtimeMs;
-const staleSources = readdirSync(rootDir).filter(
-  (file) =>
-    file.endsWith(".ts") &&
-    !file.endsWith(".tests.ts") &&
-    statSync(join(rootDir, file)).mtimeMs > builtAt,
-);
+const staleSources = readdirSync(join(rootDir, "src"), { recursive: true })
+  .map((file) => join("src", file))
+  .filter(
+    (file) =>
+      file.endsWith(".ts") &&
+      statSync(join(rootDir, file)).mtimeMs > build.mtimeMs,
+  );
 if (staleSources.length > 0) {
   console.warn(
     `Warning: dist/ is older than ${staleSources.join(", ")}. ` +
@@ -198,10 +198,11 @@ const measure = async (mode, runs) => {
   for (let i = 0; i < repeat; i++) {
     samples.push(await runOnce(mode, runs));
   }
+  const wallMs = samples.map((s) => s.ms);
   return {
-    ms: median(samples.map((s) => s.ms)),
-    min: Math.min(...samples.map((s) => s.ms)),
-    max: Math.max(...samples.map((s) => s.ms)),
+    ms: median(wallMs),
+    min: Math.min(...wallMs),
+    max: Math.max(...wallMs),
     cpuMs: median(samples.map((s) => s.cpuMs)),
     maxRssKb: median(samples.map((s) => s.maxRssKb)),
     // Same seed, so the call count is identical across repeats.

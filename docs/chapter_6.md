@@ -208,13 +208,24 @@ In that file, you’ll find a **post-dialer** designed as a **sanity check** for
 During **invariant testing**, Rendezvous picks up dialers when executing public function calls:
 
 - **Pre-dialers** run **before** each public function call.
-- **Post-dialers** run **after** each public function call.
+- **Post-dialers** run **after** each public function call that returned `ok`.
 
 Both have access to an object containing:
 
 - `selectedFunction` – The function being executed.
 - `functionCall` – The result of the function call (`undefined` for **pre-dialers**).
 - `clarityValueArguments` – The generated Clarity values used as arguments.
+
+This object is typed as `DialerContext`, exported from `@stacks/rendezvous` together with the `Dialer` function type. In a JavaScript dialer file, a JSDoc annotation gives you editor completion, and `// @ts-check` at the top of the file adds type checking:
+
+```js
+// @ts-check
+
+/** @param {import("@stacks/rendezvous").DialerContext} context */
+async function postTransferSip010PrintEvent(context) {
+  // ...
+}
+```
 
 **Example: Post-Dialer for SIP-010**
 
@@ -226,6 +237,9 @@ async function postTransferSip010PrintEvent(context) {
 
   // Ensure this check runs only for the "transfer" function.
   if (selectedFunction.name !== "transfer") return;
+
+  // Only pre-dialers run without a function call result.
+  if (functionCall === undefined) return;
 
   const functionCallEvents = functionCall.events;
   const memoParameterIndex = 3; // The memo parameter is the fourth argument.

@@ -4,7 +4,7 @@ import { join, resolve } from "node:path";
 
 import fc from "fast-check";
 
-import type { RunDetails } from "../src/heatstroke.types";
+import type { RunDetails } from "../src/heatstroke";
 import {
   getFailureFilePath,
   loadFailures,

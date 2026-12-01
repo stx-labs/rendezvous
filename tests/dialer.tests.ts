@@ -1,7 +1,6 @@
 import { join } from "node:path";
 
-import { DialerRegistry } from "../src/dialer";
-import type { DialerContext } from "../src/dialer.types";
+import { DialerRegistry, type DialerContext } from "../src/dialer";
 
 const dialPath = join("example", "dialer.ts");
 

@@ -1,3 +1,6 @@
+// Types shared across modules. They live apart from `shared.ts` because
+// `traits.ts` needs them and `shared.ts` imports `traits.ts`.
+
 import type {
   ContractInterfaceFunctionAccess,
   ContractInterfaceFunctionArg,

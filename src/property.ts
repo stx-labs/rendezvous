@@ -7,21 +7,27 @@ import { ClarityType, type ClarityValue } from "@stacks/transactions";
 import fc from "fast-check";
 
 import { dim, green, red, underline, yellow } from "./colors";
-import { incrementCount, reporter, trackFailureStatistics } from "./heatstroke";
-import type { Statistics } from "./heatstroke.types";
+import {
+  incrementCount,
+  reporter,
+  trackFailureStatistics,
+  type ClarityErrorCarrier,
+  type Statistics,
+} from "./heatstroke";
 import { strategyFor } from "./lib";
 import {
   getFailureFilePath,
   loadFailures,
   persistFailure,
 } from "./persistence";
-import type { PropertyTestConfig, PropertyTestContext } from "./property.types";
 import {
   getContractNameFromContractId,
   getFunctionsListForContract,
   LOG_DIVIDER,
   printCV,
+  type TestRunConfig,
 } from "./shared";
+import type { EnrichedContractInterfaceFunction } from "./shared.types";
 import {
   buildTraitReferenceMap,
   enrichInterfaceWithTraitData,
@@ -29,6 +35,19 @@ import {
   getNonTestableTraitFunctions,
   isTraitReferenceFunction,
 } from "./traits";
+import type { ImplementedTraitType } from "./traits.types";
+
+/**
+ * The context to run a property test with.
+ */
+interface PropertyTestContext {
+  /** Executable test functions. */
+  testFunctions: EnrichedContractInterfaceFunction[];
+  /** Test functions paired with their corresponding discard functions. */
+  testContractsPairedFunctions: Map<string, Map<string, string | undefined>>;
+  /** Project contracts mapped to the traits they implement. */
+  projectTraitImplementations: Record<string, ImplementedTraitType[]>;
+}
 
 /**
  * Runs property-based tests on the target contract and logs the progress.
@@ -285,9 +304,7 @@ export const checkProperties = async (
  * test.
  * @returns A promise that resolves when the property test is complete.
  */
-const propertyTest = async (
-  config: PropertyTestConfig & PropertyTestContext,
-) => {
+const propertyTest = async (config: TestRunConfig & PropertyTestContext) => {
   const {
     simnet,
     targetContractName,
@@ -721,7 +738,7 @@ export const isReturnTypeBoolean = (
   discardFunctionInterface: ContractInterfaceFunction,
 ) => discardFunctionInterface.outputs.type === "bool";
 
-export class PropertyTestError extends Error {
+export class PropertyTestError extends Error implements ClarityErrorCarrier {
   readonly clarityError: string;
   constructor(message: string, clarityError: string) {
     super(message);

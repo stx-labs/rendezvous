@@ -9,7 +9,12 @@ import {
 } from "@stacks/transactions";
 import fc from "fast-check";
 
-import { getContractFunction, strategyFor } from "../src/lib";
+import {
+  getContractFunction,
+  strategyFor,
+  type Dialer,
+  type DialerContext,
+} from "../src/lib";
 import { exampleDir } from "./test.utils";
 
 const manifestPath = join(exampleDir, "Clarinet.toml");
@@ -186,5 +191,24 @@ describe("strategyFor", () => {
     // A failure followed by shrinking runs the property several times.
     expect(recipients.length).toBeGreaterThan(2);
     expect(new Set(recipients).size).toBe(recipients.length);
+  });
+});
+
+describe("dialer types", () => {
+  it("exports the types a dialer file needs", async () => {
+    const simnet = await initSimnet(manifestPath);
+    const seen: string[] = [];
+    const postDialer: Dialer = (context) => {
+      seen.push(context.selectedFunction.name);
+    };
+    const context: DialerContext = {
+      selectedFunction: getContractFunction(simnet, "counter", "increment"),
+      functionCall: undefined,
+      clarityValueArguments: [],
+    };
+
+    await postDialer(context);
+
+    expect(seen).toEqual(["increment"]);
   });
 });

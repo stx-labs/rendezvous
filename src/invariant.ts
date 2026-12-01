@@ -8,13 +8,13 @@ import fc from "fast-check";
 
 import { dim, green, red, underline, yellow } from "./colors";
 import { DialerRegistry, PostDialerError, PreDialerError } from "./dialer";
-import { incrementCount, reporter, trackFailureStatistics } from "./heatstroke";
-import type { Statistics } from "./heatstroke.types";
-import type {
-  InvariantTestConfig,
-  InvariantTestContext,
-  LocalContext,
-} from "./invariant.types";
+import {
+  incrementCount,
+  reporter,
+  trackFailureStatistics,
+  type ClarityErrorCarrier,
+  type Statistics,
+} from "./heatstroke";
 import { strategyFor } from "./lib";
 import {
   getFailureFilePath,
@@ -26,6 +26,7 @@ import {
   getFunctionsListForContract,
   LOG_DIVIDER,
   printCV,
+  type TestRunConfig,
 } from "./shared";
 import type { EnrichedContractInterfaceFunction } from "./shared.types";
 import {
@@ -35,6 +36,40 @@ import {
   getNonTestableTraitFunctions,
   isTraitReferenceFunction,
 } from "./traits";
+import type { ImplementedTraitType } from "./traits.types";
+
+type ContractId = string;
+
+type SutFunctionName = string;
+
+/**
+ * LocalContext is a data structure used to track the number of times each SUT
+ * function is called for every contract. It is a nested map where:
+ * - The outer key is the contract identifier.
+ * - The inner key is the SUT function name within the contract.
+ * - The value is the count of times the SUT function has been invoked.
+ */
+type LocalContext = Record<ContractId, Record<SutFunctionName, number>>;
+
+/**
+ * The configuration for an invariant test.
+ */
+interface InvariantTestConfig extends TestRunConfig {
+  /** The path to the dialer file. */
+  dial: string | undefined;
+}
+
+/**
+ * The context to run an invariant test with.
+ */
+interface InvariantTestContext {
+  /** SUT functions for the target contract. */
+  functions: EnrichedContractInterfaceFunction[];
+  /** Invariant functions for the target contract. */
+  invariants: EnrichedContractInterfaceFunction[];
+  /** Project contracts mapped to the traits they implement. */
+  projectTraitImplementations: Record<string, ImplementedTraitType[]>;
+}
 
 /**
  * Runs invariant testing on the target contract and logs the progress. Reports
@@ -823,7 +858,10 @@ const filterInvariantFunctions = (
     ]),
   );
 
-export class FalsifiedInvariantError extends Error {
+export class FalsifiedInvariantError
+  extends Error
+  implements ClarityErrorCarrier
+{
   readonly clarityError: string;
   constructor(message: string, clarityError: string) {
     super(message);

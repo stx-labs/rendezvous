@@ -2,23 +2,102 @@ import type { EventEmitter } from "node:events";
 
 import type { ContractInterfaceFunction } from "@stacks/clarinet-sdk-wasm";
 import type { ClarityValue } from "@stacks/transactions";
-import fc from "fast-check";
+import fc, { type RunDetailsCommon } from "fast-check";
 
 import { green } from "./colors";
-import type {
-  InvariantCounterExample,
-  RunDetails,
-  Statistics,
-  StatisticsTreeOptions,
-  TestCounterExample,
-} from "./heatstroke.types";
-import type { FalsifiedInvariantError } from "./invariant";
-import type { PropertyTestError } from "./property";
 import {
   escapeNonPrintable,
   getContractNameFromContractId,
   printCV,
 } from "./shared";
+
+type FastCheckRunDetails = RunDetailsCommon<unknown>;
+
+/**
+ * Carries the Clarity error behind a failure. Implemented by the errors that
+ * falsified invariants and failed property tests throw, so the reporter and
+ * those errors cannot drift apart.
+ */
+export interface ClarityErrorCarrier {
+  readonly clarityError: string;
+}
+
+/**
+ * An error thrown during a test. Only some carry a Clarity error.
+ */
+type ReportedError = Error & Partial<ClarityErrorCarrier>;
+
+/**
+ * The details of a test run that the reporter reads. The fields typed from
+ * `FastCheckRunDetails` follow fast-check's own type, so a rename upstream
+ * fails the build instead of silently reading undefined.
+ */
+export interface RunDetails {
+  /** Indicates if the test run failed. */
+  failed: FastCheckRunDetails["failed"];
+  /** The number of test cases that were run. */
+  numRuns: FastCheckRunDetails["numRuns"];
+  /** The replay seed for reproducing the failure. */
+  seed: FastCheckRunDetails["seed"];
+  /** The fast-check path to the counterexample. */
+  counterexamplePath?: FastCheckRunDetails["counterexamplePath"];
+  /** The input that caused the failure. */
+  counterexample: CounterExample[];
+  /** The error thrown during the test, as set by fast-check. */
+  errorInstance?: ReportedError;
+  /** Read when `errorInstance` is not set. fast-check itself never sets it. */
+  error?: ReportedError;
+}
+
+type CounterExample = TestCounterExample | InvariantCounterExample;
+
+interface TestCounterExample {
+  rendezvousContractId: string;
+  selectedTestFunction: ContractInterfaceFunction;
+  functionArgs: any;
+  testCaller: [string, string];
+}
+
+interface InvariantCounterExample {
+  rendezvousContractId: string;
+  selectedFunctions: ContractInterfaceFunction[];
+  selectedFunctionsArgsList: any[];
+  sutCallers: [string, string][];
+  selectedInvariant: ContractInterfaceFunction;
+  invariantArgs: any;
+  invariantCaller: [string, string];
+}
+
+interface SutFunctionStatistics {
+  thrown: number;
+  successful: Map<string, number>;
+  failed: Map<string, number>;
+}
+
+interface InvariantFunctionStatistics {
+  successful: Map<string, number>;
+  failed: Map<string, number>;
+}
+
+interface TestFunctionStatistics {
+  successful: Map<string, number>;
+  discarded: Map<string, number>;
+  failed: Map<string, number>;
+}
+
+export interface Statistics {
+  sut?: SutFunctionStatistics;
+  invariant?: InvariantFunctionStatistics;
+  test?: TestFunctionStatistics;
+}
+
+/**
+ * Options for configuring tree statistics reporting.
+ */
+interface StatisticsTreeOptions {
+  isLastSection?: boolean;
+  baseIndent?: string;
+}
 
 /**
  * Heatstrokes Reporter
@@ -27,15 +106,9 @@ import {
  * includes the contract, functions, arguments, outputs, and the specific
  * invariant or property test that failed.
  * @param runDetails The details of the test run provided by fast-check.
- * @property `runDetails.failed`: Indicates if the test run failed.
- * @property `runDetails.counterexample`: The input that caused the failure.
- * @property `runDetails.numRuns`: The number of test cases that were run.
- * @property `runDetails.seed`: The replay seed for reproducing the failure.
- * @property `runDetails.counterexamplePath`: The fast-check path to the
- * counterexample.
- * @property `runDetails.error`: The error thrown during the test.
  * @param radio The event emitter to log messages.
  * @param type The type of test that failed: invariant or property.
+ * @param statistics The execution statistics to report.
  * @returns void
  */
 export const reporter = (
@@ -53,7 +126,7 @@ export const reporter = (
     // Extract the actual Clarity error once for both error types.
     // Runtime errors quote the raw arguments, so escape them before logging.
     const clarityError = escapeNonPrintable(
-      (error as FalsifiedInvariantError | PropertyTestError)?.clarityError ||
+      error?.clarityError ||
         error?.message ||
         error?.toString() ||
         "Unknown error",

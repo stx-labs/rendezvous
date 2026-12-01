@@ -9,7 +9,7 @@ import type { EnrichedContractInterfaceFunction } from "./shared.types";
 /**
  * A function exported by a dialer file. During invariant testing, exports
  * whose names start with `pre` run before each public function call, and
- * those starting with `post` run after it.
+ * those starting with `post` run after each call that returned `ok`.
  */
 export type Dialer = (context: DialerContext) => Promise<void> | void;
 

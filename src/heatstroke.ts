@@ -5,8 +5,6 @@ import type { ClarityValue } from "@stacks/transactions";
 import fc, { type RunDetailsCommon } from "fast-check";
 
 import { green } from "./colors";
-import type { FalsifiedInvariantError } from "./invariant";
-import type { PropertyTestError } from "./property";
 import {
   escapeNonPrintable,
   getContractNameFromContractId,
@@ -16,8 +14,14 @@ import {
 type FastCheckRunDetails = RunDetailsCommon<unknown>;
 
 /**
- * The details of a test run, as provided by fast-check. The fields shared with
- * fast-check take their types from fast-check's own type, so a rename upstream
+ * An error thrown during a test. Falsified invariants and failed property
+ * tests also carry the Clarity error behind the failure.
+ */
+type ReportedError = Error & { clarityError?: string };
+
+/**
+ * The details of a test run that the reporter reads. The fields typed from
+ * `FastCheckRunDetails` follow fast-check's own type, so a rename upstream
  * fails the build instead of silently reading undefined.
  */
 export interface RunDetails {
@@ -31,10 +35,10 @@ export interface RunDetails {
   counterexamplePath?: FastCheckRunDetails["counterexamplePath"];
   /** The input that caused the failure. */
   counterexample: CounterExample[];
-  /** The error thrown during the test. */
-  error?: Error;
-  /** The error thrown during the test. Takes precedence over `error`. */
-  errorInstance?: Error;
+  /** The error thrown during the test, as set by fast-check. */
+  errorInstance?: ReportedError;
+  /** Read when `errorInstance` is not set. fast-check itself never sets it. */
+  error?: ReportedError;
 }
 
 type CounterExample = TestCounterExample | InvariantCounterExample;
@@ -114,7 +118,7 @@ export const reporter = (
     // Extract the actual Clarity error once for both error types.
     // Runtime errors quote the raw arguments, so escape them before logging.
     const clarityError = escapeNonPrintable(
-      (error as FalsifiedInvariantError | PropertyTestError)?.clarityError ||
+      error?.clarityError ||
         error?.message ||
         error?.toString() ||
         "Unknown error",

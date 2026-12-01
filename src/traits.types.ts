@@ -1,3 +1,6 @@
+// Trait shapes shared across modules. They live apart from `traits.ts` because
+// `shared.types.ts` needs them and `traits.ts` imports `shared.types.ts`.
+
 /**
  * The trait reference structure, as it appears in the AST under the
  * `implemented_traits` field.

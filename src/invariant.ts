@@ -26,7 +26,10 @@ import {
   LOG_DIVIDER,
   printCV,
 } from "./shared";
-import type { EnrichedContractInterfaceFunction } from "./shared.types";
+import type {
+  EnrichedContractInterfaceFunction,
+  TestRunConfig,
+} from "./shared.types";
 import {
   buildTraitReferenceMap,
   enrichInterfaceWithTraitData,
@@ -52,27 +55,9 @@ type LocalContext = Record<ContractId, Record<SutFunctionName, number>>;
 /**
  * The configuration for an invariant test.
  */
-interface InvariantTestConfig {
-  /** The Simnet instance. */
-  simnet: Simnet;
-  /** The name of the target contract. */
-  targetContractName: string;
-  /** The contract ID of the target contract. */
-  rendezvousContractId: string;
-  /** The number of test runs. */
-  runs: number | undefined;
-  /** The seed for reproducible invariant testing. */
-  seed: number | undefined;
-  /** Stop execution after the first failure and prevent further shrinking. */
-  bail: boolean;
+interface InvariantTestConfig extends TestRunConfig {
   /** The path to the dialer file. */
   dial: string | undefined;
-  /** The custom logging event emitter. */
-  radio: EventEmitter;
-  /** The resolved eligible accounts map (name to address). */
-  eligibleAccounts: Map<string, string>;
-  /** All resolved addresses for principal type generation. */
-  allAddresses: string[];
 }
 
 /**

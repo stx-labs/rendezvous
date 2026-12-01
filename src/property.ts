@@ -25,7 +25,10 @@ import {
   LOG_DIVIDER,
   printCV,
 } from "./shared";
-import type { EnrichedContractInterfaceFunction } from "./shared.types";
+import type {
+  EnrichedContractInterfaceFunction,
+  TestRunConfig,
+} from "./shared.types";
 import {
   buildTraitReferenceMap,
   enrichInterfaceWithTraitData,
@@ -34,30 +37,6 @@ import {
   isTraitReferenceFunction,
 } from "./traits";
 import type { ImplementedTraitType } from "./traits.types";
-
-/**
- * The configuration for a property test.
- */
-interface PropertyTestConfig {
-  /** The Simnet instance. */
-  simnet: Simnet;
-  /** The name of the target contract. */
-  targetContractName: string;
-  /** The contract ID of the target contract. */
-  rendezvousContractId: string;
-  /** The number of test runs. */
-  runs: number | undefined;
-  /** The seed for reproducible property-based tests. */
-  seed: number | undefined;
-  /** Stop execution after the first failure and prevent further shrinking. */
-  bail: boolean;
-  /** The custom logging event emitter. */
-  radio: EventEmitter;
-  /** The resolved eligible accounts map (name to address). */
-  eligibleAccounts: Map<string, string>;
-  /** All resolved addresses for principal type generation. */
-  allAddresses: string[];
-}
 
 /**
  * The context to run a property test with.
@@ -326,9 +305,7 @@ export const checkProperties = async (
  * test.
  * @returns A promise that resolves when the property test is complete.
  */
-const propertyTest = async (
-  config: PropertyTestConfig & PropertyTestContext,
-) => {
+const propertyTest = async (config: TestRunConfig & PropertyTestContext) => {
   const {
     simnet,
     targetContractName,

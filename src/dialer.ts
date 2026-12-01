@@ -6,11 +6,17 @@ import type { ClarityValue } from "@stacks/transactions";
 
 import type { EnrichedContractInterfaceFunction } from "./shared.types";
 
-export type Dialer = (context: DialerContext) => Promise<void> | void;
+type Dialer = (context: DialerContext) => Promise<void> | void;
 
+/**
+ * The object passed to each dialer.
+ */
 export interface DialerContext {
+  /** The generated Clarity values used as arguments. */
   clarityValueArguments: ClarityValue[];
+  /** The result of the function call. `undefined` for pre-dialers. */
   functionCall: ParsedTransactionResult | undefined;
+  /** The function being executed. */
   selectedFunction: EnrichedContractInterfaceFunction;
 }
 

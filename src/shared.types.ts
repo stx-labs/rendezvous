@@ -1,3 +1,9 @@
+// Types shared across modules. They live apart from `shared.ts` because
+// `traits.ts` needs them and `shared.ts` imports `traits.ts`.
+
+import type { EventEmitter } from "node:events";
+
+import type { Simnet } from "@stacks/clarinet-sdk";
 import type {
   ContractInterfaceFunctionAccess,
   ContractInterfaceFunctionArg,
@@ -67,3 +73,27 @@ export type ParameterType = BaseType | ComplexType;
 
 /** The Clarity parameter types after the contract interface is "enriched". */
 export type EnrichedParameterType = EnrichedBaseType | EnrichedComplexType;
+
+/**
+ * The configuration shared by invariant and property test runs.
+ */
+export interface TestRunConfig {
+  /** The Simnet instance. */
+  simnet: Simnet;
+  /** The name of the target contract. */
+  targetContractName: string;
+  /** The contract ID of the target contract. */
+  rendezvousContractId: string;
+  /** The number of test runs. */
+  runs: number | undefined;
+  /** The seed for reproducible test runs. */
+  seed: number | undefined;
+  /** Stop execution after the first failure and prevent further shrinking. */
+  bail: boolean;
+  /** The custom logging event emitter. */
+  radio: EventEmitter;
+  /** The resolved eligible accounts map (name to address). */
+  eligibleAccounts: Map<string, string>;
+  /** All resolved addresses for principal type generation. */
+  allAddresses: string[];
+}

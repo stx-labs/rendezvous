@@ -6,7 +6,12 @@ import type { ClarityValue } from "@stacks/transactions";
 
 import type { EnrichedContractInterfaceFunction } from "./shared.types";
 
-type Dialer = (context: DialerContext) => Promise<void> | void;
+/**
+ * A function exported by a dialer file. During invariant testing, exports
+ * whose names start with `pre` run before each public function call, and
+ * those starting with `post` run after it.
+ */
+export type Dialer = (context: DialerContext) => Promise<void> | void;
 
 /**
  * The object passed to each dialer.

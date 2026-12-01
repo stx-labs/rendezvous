@@ -216,6 +216,15 @@ Both have access to an object containing:
 - `functionCall` – The result of the function call (`undefined` for **pre-dialers**).
 - `clarityValueArguments` – The generated Clarity values used as arguments.
 
+This object is typed as `DialerContext`, exported from `@stacks/rendezvous` together with the `Dialer` function type. In a JavaScript dialer file, a JSDoc annotation gives you editor completion and type checking:
+
+```js
+/** @param {import("@stacks/rendezvous").DialerContext} context */
+async function postTransferSip010PrintEvent(context) {
+  // ...
+}
+```
+
 **Example: Post-Dialer for SIP-010**
 
 Below is a **post-dialer** that verifies SIP-010 compliance by ensuring that the `transfer` function emits a print event containing the `memo`.

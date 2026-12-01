@@ -14,10 +14,18 @@ import {
 type FastCheckRunDetails = RunDetailsCommon<unknown>;
 
 /**
- * An error thrown during a test. Falsified invariants and failed property
- * tests also carry the Clarity error behind the failure.
+ * Carries the Clarity error behind a failure. Implemented by the errors that
+ * falsified invariants and failed property tests throw, so the reporter and
+ * those errors cannot drift apart.
  */
-type ReportedError = Error & { clarityError?: string };
+export interface ClarityErrorCarrier {
+  readonly clarityError: string;
+}
+
+/**
+ * An error thrown during a test. Only some carry a Clarity error.
+ */
+type ReportedError = Error & Partial<ClarityErrorCarrier>;
 
 /**
  * The details of a test run that the reporter reads. The fields typed from

@@ -11,6 +11,7 @@ import {
   incrementCount,
   reporter,
   trackFailureStatistics,
+  type ClarityErrorCarrier,
   type Statistics,
 } from "./heatstroke";
 import { strategyFor } from "./lib";
@@ -24,11 +25,9 @@ import {
   getFunctionsListForContract,
   LOG_DIVIDER,
   printCV,
+  type TestRunConfig,
 } from "./shared";
-import type {
-  EnrichedContractInterfaceFunction,
-  TestRunConfig,
-} from "./shared.types";
+import type { EnrichedContractInterfaceFunction } from "./shared.types";
 import {
   buildTraitReferenceMap,
   enrichInterfaceWithTraitData,
@@ -739,7 +738,7 @@ export const isReturnTypeBoolean = (
   discardFunctionInterface: ContractInterfaceFunction,
 ) => discardFunctionInterface.outputs.type === "bool";
 
-export class PropertyTestError extends Error {
+export class PropertyTestError extends Error implements ClarityErrorCarrier {
   readonly clarityError: string;
   constructor(message: string, clarityError: string) {
     super(message);

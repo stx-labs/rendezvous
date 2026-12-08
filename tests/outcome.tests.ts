@@ -22,6 +22,7 @@ afterEach(() => {
  * without requirements and returns the logs, exit code and the counterexample
  * paths of the persisted failures. Without bailing, fast-check shrinks the
  * failure. An invariant run loads `dialer`, when given, as its dialer module.
+ * The fixture compiles as Clarity 3 in Epoch 3.0 unless `clarity` says otherwise.
  */
 const run = async (
   source: string,
@@ -29,6 +30,7 @@ const run = async (
   bail = true,
   regr = false,
   dialer?: string,
+  clarity = { version: 3, epoch: "3.0" },
 ) => {
   const directory = mkdtempSync(join(tmpdir(), "rendezvous-test-outcome-"));
   mkdirSync(join(directory, "settings"));
@@ -39,8 +41,8 @@ name = 'outcome'
 telemetry = false
 [contracts.fixture]
 path = 'fixture.clar'
-clarity_version = 3
-epoch = 3.0
+clarity_version = ${clarity.version}
+epoch = ${clarity.epoch}
 `,
   );
   writeFileSync(join(directory, "fixture.clar"), source);
@@ -392,5 +394,55 @@ describe("Invariant testing outcomes", () => {
     } finally {
       vi.unstubAllGlobals();
     }
+  });
+});
+
+// Epoch 4.1 accepts new contracts only as Clarity 7, its default version.
+describe("Clarity 7 contracts (Epoch 4.1)", () => {
+  const clarity7 = { version: 7, epoch: "4.1" };
+
+  it("reports passing tests as passed", async () => {
+    // Variadic concat needs Clarity 6 or later.
+    const result = await run(
+      "(define-private (test-concat (a (buff 4)) (b (buff 4))) " +
+        "(ok (is-eq (len (concat a b a)) (+ (len a) (len b) (len a)))))",
+      "test",
+      true,
+      false,
+      undefined,
+      clarity7,
+    );
+    expect(result.exitCode).toBe(0);
+    expect(result.logs).toContain("OK, properties passed after 20 runs.");
+  });
+
+  it("counts an error result as a failure", async () => {
+    const result = await run(
+      "(define-private (test-fail) (err u1))",
+      "test",
+      true,
+      false,
+      undefined,
+      clarity7,
+    );
+    expect(result.exitCode).toBe(1);
+    expect(result.logs).toMatch(/FAILED[\s│└─]*test-fail: x1\b/);
+  });
+
+  it("checks invariants after public calls", async () => {
+    const result = await run(
+      `${context} (define-data-var total uint u0)
+(define-public (add (n uint))
+  (begin (asserts! (<= n u1000) (err u1)) (ok (var-set total (+ (var-get total) n)))))
+(define-read-only (invariant-bounded)
+  (<= (var-get total) (* u1000 (default-to u0 (map-get? context "add")))))`,
+      "invariant",
+      true,
+      false,
+      undefined,
+      clarity7,
+    );
+    expect(result.exitCode).toBe(0);
+    expect(result.logs).toContain("OK, invariants passed");
   });
 });

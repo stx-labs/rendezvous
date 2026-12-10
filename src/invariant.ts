@@ -2,10 +2,10 @@ import type { EventEmitter } from "node:events";
 import { resolve } from "node:path";
 
 import type { Simnet } from "@stacks/clarinet-sdk";
-import type { ContractInterfaceFunction } from "@stacks/clarinet-sdk-wasm";
 import { Cl, ClarityType, type ClarityValue } from "@stacks/transactions";
 import fc from "fast-check";
 
+import type { ContractInterfaceFunction } from "./clarinet.types";
 import { dim, green, red, underline, yellow } from "./colors";
 import { DialerRegistry, PostDialerError, PreDialerError } from "./dialer";
 import {

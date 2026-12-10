@@ -2,14 +2,14 @@ import { rmSync } from "node:fs";
 import { join } from "node:path";
 
 import { initSimnet } from "@stacks/clarinet-sdk";
+import fc from "fast-check";
+
 import type {
   ContractInterfaceFunction,
   ContractInterfaceFunctionAccess,
   ContractInterfaceFunctionArg,
   ContractInterfaceFunctionOutput,
-} from "@stacks/clarinet-sdk-wasm";
-import fc from "fast-check";
-
+} from "../src/clarinet.types";
 import {
   isParamsMatch,
   isReturnTypeBoolean,

@@ -2,11 +2,11 @@ import { rmSync } from "node:fs";
 import { join } from "node:path";
 
 import { initSimnet } from "@stacks/clarinet-sdk";
+
 import type {
   ContractInterfaceFunction,
   IContractAST,
-} from "@stacks/clarinet-sdk-wasm";
-
+} from "../src/clarinet.types";
 import type { EnrichedContractInterfaceFunction } from "../src/shared.types";
 import {
   buildTraitReferenceMap,

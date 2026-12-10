@@ -5,8 +5,7 @@ import type {
   ContractInterfaceFunctionAccess,
   ContractInterfaceFunctionArg,
   ContractInterfaceFunctionOutput,
-} from "@stacks/clarinet-sdk-wasm";
-
+} from "./clarinet.types";
 import type { ImportedTraitType } from "./traits.types";
 
 interface ImportedTraitReferenceFunctionArg {

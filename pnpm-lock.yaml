@@ -166,12 +166,6 @@ importers:
 
   .:
     dependencies:
-      '@stacks/clarinet-sdk':
-        specifier: ^4.2.0
-        version: 4.2.0
-      '@stacks/clarinet-sdk-wasm':
-        specifier: ^4.2.0
-        version: 4.2.0
       '@stacks/transactions':
         specifier: ^7.8.0
         version: 7.8.0
@@ -182,6 +176,9 @@ importers:
       '@ianvs/prettier-plugin-sort-imports':
         specifier: ^4.7.1
         version: 4.7.1(prettier@3.10.1)(supports-color@7.2.0)
+      '@stacks/clarinet-sdk':
+        specifier: ^4.2.0
+        version: 4.2.0
       '@types/node':
         specifier: ^26.6.6
         version: 26.6.11

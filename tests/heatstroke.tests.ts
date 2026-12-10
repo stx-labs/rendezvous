@@ -3,10 +3,10 @@ import { rmSync } from "node:fs";
 import { join } from "node:path";
 
 import { initSimnet } from "@stacks/clarinet-sdk";
-import type { ContractInterfaceFunction } from "@stacks/clarinet-sdk-wasm";
 import { Cl, type ClarityValue } from "@stacks/transactions";
 import fc from "fast-check";
 
+import type { ContractInterfaceFunction } from "../src/clarinet.types";
 import { reporter, trackFailureStatistics } from "../src/heatstroke";
 import { FalsifiedInvariantError } from "../src/invariant";
 import { PropertyTestError } from "../src/property";

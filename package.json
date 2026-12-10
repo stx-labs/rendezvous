@@ -47,13 +47,15 @@
     "access": "public"
   },
   "dependencies": {
-    "@stacks/clarinet-sdk": "^4.2.0",
-    "@stacks/clarinet-sdk-wasm": "^4.2.0",
     "@stacks/transactions": "^7.8.0",
     "fast-check": "^4.10.3"
   },
+  "peerDependencies": {
+    "@stacks/clarinet-sdk": "^4.0.0"
+  },
   "devDependencies": {
     "@ianvs/prettier-plugin-sort-imports": "^4.7.1",
+    "@stacks/clarinet-sdk": "^4.2.0",
     "@types/node": "^26.6.6",
     "@vitest/coverage-v8": "^5.1.1",
     "oxlint": "^1.94.0",

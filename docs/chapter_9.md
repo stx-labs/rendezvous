@@ -10,9 +10,9 @@ This is useful when you need full control over the testing loop: custom assertio
 npm install @stacks/rendezvous
 ```
 
-Rendezvous ships with TypeScript declarations. You also need `fast-check` and `@stacks/clarinet-sdk` (both are already dependencies).
+Rendezvous ships with TypeScript declarations. You also need `fast-check` (a dependency of Rendezvous) and `@stacks/clarinet-sdk` (a peer dependency: Rendezvous uses your project's copy).
 
-Your project must use the same major version of `@stacks/clarinet-sdk` as Rendezvous, currently 4.x. A `simnet` created by another major version does not type-check against the functions below.
+Rendezvous works with any 4.x version of `@stacks/clarinet-sdk`. A `simnet` created by another major version does not type-check against the functions below.
 
 ## API
 

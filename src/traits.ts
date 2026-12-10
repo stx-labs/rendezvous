@@ -1,12 +1,12 @@
 import type { Simnet } from "@stacks/clarinet-sdk";
+
 import type {
   Atom,
   ContractInterfaceFunction,
   IContractAST,
   List,
   TraitReference,
-} from "@stacks/clarinet-sdk-wasm";
-
+} from "./clarinet.types";
 import type {
   EnrichedContractInterfaceFunction,
   ParameterType,

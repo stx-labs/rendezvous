@@ -1,9 +1,9 @@
 import type { EventEmitter } from "node:events";
 
-import type { ContractInterfaceFunction } from "@stacks/clarinet-sdk-wasm";
 import type { ClarityValue } from "@stacks/transactions";
 import fc, { type RunDetailsCommon } from "fast-check";
 
+import type { ContractInterfaceFunction } from "./clarinet.types";
 import { green } from "./colors";
 import {
   escapeNonPrintable,

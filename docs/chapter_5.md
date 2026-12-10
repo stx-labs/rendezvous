@@ -47,6 +47,8 @@ npm install @stacks/rendezvous
 
 This will add Rendezvous to your project's `node_modules` and update your `package.json`.
 
+Rendezvous runs on your project's own `@stacks/clarinet-sdk` (any 4.x version, declared as a peer dependency), so upgrading the SDK in your project, for example to support a new Clarity version, does not need a new Rendezvous release. If your project does not depend on `@stacks/clarinet-sdk` yet, npm 7+ and pnpm install it automatically.
+
 ## Global Installation
 
 If you prefer to install Rendezvous globally so it's available across all your projects, use:

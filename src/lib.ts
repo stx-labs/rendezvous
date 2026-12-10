@@ -1,8 +1,8 @@
 import type { Simnet } from "@stacks/clarinet-sdk";
-import type { ContractInterfaceFunction } from "@stacks/clarinet-sdk-wasm";
 import type { ClarityValue } from "@stacks/transactions";
 import fc from "fast-check";
 
+import type { ContractInterfaceFunction } from "./clarinet.types";
 import { functionToArbitrary } from "./shared";
 import type { EnrichedContractInterfaceFunction } from "./shared.types";
 import {

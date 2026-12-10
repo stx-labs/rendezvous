@@ -1,13 +1,13 @@
 import type { EventEmitter } from "node:events";
 
 import type { Simnet } from "@stacks/clarinet-sdk";
-import type {
-  ContractInterfaceFunction,
-  IContractInterface,
-} from "@stacks/clarinet-sdk-wasm";
 import { Cl, type ClarityValue } from "@stacks/transactions";
 import fc from "fast-check";
 
+import type {
+  ContractInterfaceFunction,
+  IContractInterface,
+} from "./clarinet.types";
 import type {
   EnrichedContractInterfaceFunction,
   EnrichedParameterType,
